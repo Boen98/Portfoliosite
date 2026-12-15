@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using PortfolioApi.Data;
 using PortfolioApi.Dtos;
@@ -16,7 +17,45 @@ public static class AuthEndpoints
         app.MapPost("/api/auth/login", InloggenAsync)
            .WithTags("Auth")
            .AllowAnonymous();
+
+        app.MapGet("/api/auth/me", HuidigeGebruiker)
+            .WithTags("Auth")
+            .RequireAuthorization()
+            .DisableCookieRedirect();
+
+        app.MapPost("/api/auth/logout", UitloggenAsync)
+            .WithTags("Auth")
+            .RequireAuthorization()
+            .DisableCookieRedirect();
     }
+
+    // Lees de gebruiker en rollen uit de gevalideerde aanmeldcookie.
+    private static IResult HuidigeGebruiker(HttpContext context)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        var gebruiker = context.User;
+
+        return Results.Ok(new
+        {
+            email = gebruiker.FindFirstValue(ClaimTypes.Email) ?? gebruiker.Identity?.Name,
+            roles = gebruiker.FindAll(ClaimTypes.Role).Select(rol => rol.Value).ToArray()
+        });
+    }
+
+    private static async Task<IResult> UitloggenAsync(
+        HttpRequest request,
+        SignInManager<IdentityUser> signInManager)
+    {
+        // Vereis een JSON-verzoek voordat de cookie wordt verwijderd.
+        if (!request.HasJsonContentType())
+        {
+            return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
+        }
+
+        await signInManager.SignOutAsync();
+        return Results.NoContent();
+    }
+
     private static async Task<IResult> RegistreerAsync(
         RegistratieDto invoer,
         UserManager<IdentityUser> userManager,

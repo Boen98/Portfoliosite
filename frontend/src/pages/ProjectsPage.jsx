@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getProjects } from '../api/projects.js'
+import { Link } from 'react-router'
 
 export function ProjectsPage() {
   // Bewaar de projecten, de laadstatus en een eventuele foutmelding.
@@ -50,7 +51,9 @@ export function ProjectsPage() {
       <ul>
         {projects.map((project) => (
           <li key={project.id}>
-            <h2>{project.titel}</h2>
+            <h2>
+          <Link to={`/projecten/${project.id}`}>{project.titel}</Link>
+            </h2>
             <p>{project.beschrijving}</p>
           </li>
         ))}
