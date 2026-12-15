@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getProjects } from '../api/projects.js'
 import { Link } from 'react-router'
 
-export function ProjectsPage() {
+export function ProjectsPage({ canEditPortfolio }) {
   // Bewaar de projecten, de laadstatus en een eventuele foutmelding.
   const [projects, setProjects] = useState([])
   const [loading, setLoading] = useState(true)
@@ -64,6 +64,7 @@ export function ProjectsPage() {
   return (
     <main>
       <h1>Projecten</h1>
+      {canEditPortfolio && <p><Link to="/projecten/nieuw">Project toevoegen</Link></p>}
       {content}
     </main>
   )

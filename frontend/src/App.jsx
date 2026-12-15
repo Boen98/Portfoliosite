@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes } from 'react-router'
 import { getCurrentUser, logout } from './api/auth.js'
 import { ProjectsPage } from './pages/ProjectsPage.jsx'
+import { ProjectCreatePage } from './pages/ProjectCreatePage.jsx'
 import { ProjectDetailPage } from './pages/ProjectDetailPage.jsx'
+import { ProjectEditPage } from './pages/ProjectEditPage.jsx'
 import { BlogpostsPage } from './pages/BlogpostsPage.jsx'
 import { BlogpostDetailPage } from './pages/BlogpostDetailPage.jsx'
 import { LoginPage } from './pages/LoginPage.jsx'
@@ -13,6 +15,9 @@ export default function App() {
   const [user, setUser] = useState(undefined)
   const [loggingOut, setLoggingOut] = useState(false)
   const [authError, setAuthError] = useState('')
+
+  // Alleen editors en admins krijgen de beheeroptie te zien.
+  const canEditPortfolio = user?.roles.some((role) => role === 'Editor' || role === 'Admin') ?? false
 
   // Herstel de aanmeldstatus bij het openen of verversen van de site.
   useEffect(() => {
@@ -89,13 +94,31 @@ export default function App() {
       {authError && <p role="alert">{authError}</p>}
 
       <Routes>
-        <Route path="/" element={<ProjectsPage />} />
-        <Route path="/projecten/:id" element={<ProjectDetailPage />} />
+        <Route path="/" element={<ProjectsPage canEditPortfolio={canEditPortfolio} />} />
+        <Route
+          path="/projecten/nieuw"
+          element={<ProjectCreatePage user={user} canEditPortfolio={canEditPortfolio} />}
+        />
+        <Route path="/projecten/:id" element={<ProjectDetailPage canEditPortfolio={canEditPortfolio} />} />
+        <Route
+          path="/projecten/:id/bewerken"
+          element={<ProjectEditPage user={user} canEditPortfolio={canEditPortfolio} />}
+        />
         <Route path="/blogposts" element={<BlogpostsPage />} />
         <Route path="/blogposts/:id" element={<BlogpostDetailPage />} />
         <Route path="/inloggen" element={<LoginPage user={user} onLogin={handleLogin} />} />
         <Route path="/registreren" element={<RegisterPage />} />
         <Route path="/login" element={<Navigate to="/inloggen" replace />} />
+        {/* Toon dit als geen andere route past. */}
+        <Route
+          path="*"
+          element={
+            <main>
+              <h1>Pagina niet gevonden</h1>
+              <Link to="/">Terug naar projecten</Link>
+            </main>
+          }
+        />
       </Routes>
     </>
   )
