@@ -1,0 +1,42 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${PORTFOLIO_SQL_PASSWORD:?Set PORTFOLIO_SQL_PASSWORD in .env}"
+    ports:
+      - "127.0.0.1:14331:1433"
+    volumes:
+      - sql_data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          SQLCMDPASSWORD="$${MSSQL_SA_PASSWORD}"
+          /opt/mssql-tools18/bin/sqlcmd
+          -S 127.0.0.1 -U sa -C -b -Q "SELECT 1" -o /dev/null
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  api:
+    image: portfolio-api:local
+    build: ./backend/PortfolioApi
+    environment:
+      ConnectionStrings__PortfolioDatabase: "Server=db,1433;Database=BoenPortfolioDb;User ID=sa;Password=${PORTFOLIO_SQL_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: portfolio-frontend:local
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      - api
+
+volumes:
+  sql_data:
