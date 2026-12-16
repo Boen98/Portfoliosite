@@ -1,3 +1,4 @@
+
 name: Portfolio CI
 
 on: [push, workflow_dispatch]
@@ -83,3 +84,36 @@ jobs:
 
       - name: Bouw de frontend-image
         run: docker build -t portfolio-frontend:${{ github.sha }} ./frontend
+
+      - name: Log in bij Azure Container Registry
+        if: github.ref == 'refs/heads/main'
+        env:
+          ACR_LOGIN_SERVER: ${{ secrets.ACR_LOGIN_SERVER }}
+          ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
+          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
+        run: |
+          echo "$ACR_PASSWORD" | docker login "$ACR_LOGIN_SERVER" \
+            --username "$ACR_USERNAME" \
+            --password-stdin
+
+      - name: Tag de Docker-images
+        if: github.ref == 'refs/heads/main'
+        env:
+          ACR_LOGIN_SERVER: ${{ secrets.ACR_LOGIN_SERVER }}
+        run: |
+          docker tag portfolio-api:${{ github.sha }} $ACR_LOGIN_SERVER/portfolio-api:${{ github.sha }}
+          docker tag portfolio-api:${{ github.sha }} $ACR_LOGIN_SERVER/portfolio-api:latest
+
+          docker tag portfolio-frontend:${{ github.sha }} $ACR_LOGIN_SERVER/portfolio-frontend:${{ github.sha }}
+          docker tag portfolio-frontend:${{ github.sha }} $ACR_LOGIN_SERVER/portfolio-frontend:latest
+
+      - name: Push de Docker-images naar Azure
+        if: github.ref == 'refs/heads/main'
+        env:
+          ACR_LOGIN_SERVER: ${{ secrets.ACR_LOGIN_SERVER }}
+        run: |
+          docker push $ACR_LOGIN_SERVER/portfolio-api:${{ github.sha }}
+          docker push $ACR_LOGIN_SERVER/portfolio-api:latest
+
+          docker push $ACR_LOGIN_SERVER/portfolio-frontend:${{ github.sha }}
+          docker push $ACR_LOGIN_SERVER/portfolio-frontend:latest
