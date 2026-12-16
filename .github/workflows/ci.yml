@@ -57,6 +57,10 @@ jobs:
           docker logs --tail 60 portfolio-ci-db
           exit 1
 
+                
+      - name: Herstel NuGet-pakketten
+        run: dotnet restore Portfoliosite.slnx
+
       - name: Pas migraties toe
         run: |
           dotnet tool install dotnet-ef --tool-path "$RUNNER_TEMP/portfolio-ef" --version 10.0.13
