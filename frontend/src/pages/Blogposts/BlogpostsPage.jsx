@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { getBlogposts } from '../api/blogposts.js'
+import { getBlogposts } from '../../api/blogposts.js'
 
-export function BlogpostsPage() {
+export function BlogpostsPage({ canEditPortfolio }) {
   const [blogposts, setBlogposts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -58,6 +58,7 @@ export function BlogpostsPage() {
   return (
     <main>
       <h1>Blogposts</h1>
+      {canEditPortfolio && <p><Link to="/blogposts/nieuw">Blogpost toevoegen</Link></p>}
       {content}
     </main>
   )

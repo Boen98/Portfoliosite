@@ -36,8 +36,15 @@ public static class BlogpostEndpoints
 
         // Een nieuwe blogpost aanmaken.
         blogpostRoutes.MapPost("/",
-            async (BlogpostCreateDto invoer, BlogpostService service) =>
+            async Task<Results<Created<BlogpostResponseDto>, ValidationProblem>>
+            (BlogpostCreateDto invoer, BlogpostService service) =>
         {
+            var fout = ValideerBlogpost(invoer.Titel, invoer.Inhoud);
+            if (fout != null)
+            {
+                return fout;
+            }
+
             var blogpost = await service.MaakAanAsync(invoer);
 
             return TypedResults.Created(
@@ -47,9 +54,15 @@ public static class BlogpostEndpoints
             .DisableCookieRedirect();
 
         blogpostRoutes.MapPut("/{id:int}",
-            async Task<Results<NoContent, NotFound>>
+            async Task<Results<NoContent, NotFound, ValidationProblem>>
             (int id, BlogpostUpdateDto invoer, BlogpostService service) =>
         {
+            var fout = ValideerBlogpost(invoer.Titel, invoer.Inhoud);
+            if (fout != null)
+            {
+                return fout;
+            }
+
             var bijgewerkt = await service.WerkBijAsync(id, invoer, service);
 
             if (bijgewerkt)
@@ -83,4 +96,21 @@ public static class BlogpostEndpoints
             .DisableCookieRedirect();
     }
 
+    // Hergebruik dezelfde controle bij het aanmaken en wijzigen.
+    private static ValidationProblem? ValideerBlogpost(string? titel, string? inhoud)
+    {
+        var fouten = new Dictionary<string, string[]>();
+
+        if (string.IsNullOrWhiteSpace(titel))
+        {
+            fouten["titel"] = ["Vul een titel in."];
+        }
+
+        if (string.IsNullOrWhiteSpace(inhoud))
+        {
+            fouten["inhoud"] = ["Vul de inhoud in."];
+        }
+
+        return fouten.Count == 0 ? null : TypedResults.ValidationProblem(fouten);
+    }
 }

@@ -5,8 +5,9 @@ import { ProjectsPage } from './pages/ProjectsPage.jsx'
 import { ProjectCreatePage } from './pages/ProjectCreatePage.jsx'
 import { ProjectDetailPage } from './pages/ProjectDetailPage.jsx'
 import { ProjectEditPage } from './pages/ProjectEditPage.jsx'
-import { BlogpostsPage } from './pages/BlogpostsPage.jsx'
-import { BlogpostDetailPage } from './pages/BlogpostDetailPage.jsx'
+import { BlogpostsPage } from './pages/Blogposts/BlogpostsPage.jsx'
+import { BlogpostDetailPage } from './pages/Blogposts/BlogpostDetailPage.jsx'
+import { BlogpostEditorPage } from './pages/Blogposts/BlogpostEditorPage.jsx'
 import { LoginPage } from './pages/LoginPage.jsx'
 import { RegisterPage } from './pages/RegisterPage.jsx'
 
@@ -104,8 +105,16 @@ export default function App() {
           path="/projecten/:id/bewerken"
           element={<ProjectEditPage user={user} canEditPortfolio={canEditPortfolio} />}
         />
-        <Route path="/blogposts" element={<BlogpostsPage />} />
-        <Route path="/blogposts/:id" element={<BlogpostDetailPage />} />
+        <Route path="/blogposts" element={<BlogpostsPage canEditPortfolio={canEditPortfolio} />} />
+        <Route
+          path="/blogposts/nieuw"
+          element={<BlogpostEditorPage user={user} canEditPortfolio={canEditPortfolio} />}
+        />
+        <Route path="/blogposts/:id" element={<BlogpostDetailPage canEditPortfolio={canEditPortfolio} />} />
+        <Route
+          path="/blogposts/:id/bewerken"
+          element={<BlogpostEditorPage user={user} canEditPortfolio={canEditPortfolio} />}
+        />
         <Route path="/inloggen" element={<LoginPage user={user} onLogin={handleLogin} />} />
         <Route path="/registreren" element={<RegisterPage />} />
         <Route path="/login" element={<Navigate to="/inloggen" replace />} />

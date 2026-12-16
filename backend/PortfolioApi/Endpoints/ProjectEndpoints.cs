@@ -38,8 +38,15 @@ public static class ProjectEndpoints
 
         // Een nieuw project aanmaken.
         projectRoutes.MapPost("/",
-            async (ProjectCreateDto invoer, ProjectService service) =>
+            async Task<Results<Created<ProjectResponseDto>, ValidationProblem>>
+            (ProjectCreateDto invoer, ProjectService service) =>
         {
+            var fout = ValideerProject(invoer.Titel, invoer.Beschrijving);
+            if (fout != null)
+            {
+                return fout;
+            }
+
             var project = await service.MaakAanAsync(invoer);
 
             return TypedResults.Created(
@@ -50,9 +57,15 @@ public static class ProjectEndpoints
 
         // Een bestaand project wijzigen.
         projectRoutes.MapPut("/{id:int}",
-            async Task<Results<NoContent, NotFound>>
+            async Task<Results<NoContent, NotFound, ValidationProblem>>
             (int id, ProjectUpdateDto invoer, ProjectService service) =>
         {
+            var fout = ValideerProject(invoer.Titel, invoer.Beschrijving);
+            if (fout != null)
+            {
+                return fout;
+            }
+
             var bijgewerkt = await service.WerkBijAsync(id, invoer);
 
             if (bijgewerkt)
@@ -86,5 +99,23 @@ public static class ProjectEndpoints
 .RequireAuthorization("KanPortfolioBewerken")
 .DisableCookieRedirect();
              
+    }
+
+    // Controleer de verplichte velden vóór het opslaan of wijzigen.
+    private static ValidationProblem? ValideerProject(string? titel, string? beschrijving)
+    {
+        var fouten = new Dictionary<string, string[]>();
+
+        if (string.IsNullOrWhiteSpace(titel))
+        {
+            fouten["titel"] = ["Vul een titel in."];
+        }
+
+        if (string.IsNullOrWhiteSpace(beschrijving))
+        {
+            fouten["beschrijving"] = ["Vul een beschrijving in."];
+        }
+
+        return fouten.Count == 0 ? null : TypedResults.ValidationProblem(fouten);
     }
 }
