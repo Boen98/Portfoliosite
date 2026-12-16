@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { deleteProject, getProject } from '../api/projects.js'
+import { deleteProject, getProject } from '../../api/projects.js'
 
 export function ProjectDetailPage({ canEditPortfolio }) {
   const { id } = useParams()

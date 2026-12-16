@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { register } from '../api/auth.js'
+import { register } from '../../api/auth.js'
 
 export function RegisterPage() {
   const [email, setEmail] = useState('')

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getProjects } from '../api/projects.js'
+import { getProjects } from '../../api/projects.js'
 import { Link } from 'react-router'
 
 export function ProjectsPage({ canEditPortfolio }) {

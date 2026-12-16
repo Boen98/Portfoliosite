@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router'
-import { login } from '../api/auth.js'
+import { login } from '../../api/auth.js'
 
 export function LoginPage({ user, onLogin }) {
   const [email, setEmail] = useState('')

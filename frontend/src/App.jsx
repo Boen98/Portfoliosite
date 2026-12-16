@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes } from 'react-router'
 import { getCurrentUser, logout } from './api/auth.js'
-import { ProjectsPage } from './pages/ProjectsPage.jsx'
-import { ProjectCreatePage } from './pages/ProjectCreatePage.jsx'
-import { ProjectDetailPage } from './pages/ProjectDetailPage.jsx'
-import { ProjectEditPage } from './pages/ProjectEditPage.jsx'
+import { ProjectsPage } from './pages/Project/ProjectsPage.jsx'
+import { ProjectCreatePage } from './pages/Project/ProjectCreatePage.jsx'
+import { ProjectDetailPage } from './pages/Project/ProjectDetailPage.jsx'
+import { ProjectEditPage } from './pages/Project/ProjectEditPage.jsx'
 import { BlogpostsPage } from './pages/Blogposts/BlogpostsPage.jsx'
 import { BlogpostDetailPage } from './pages/Blogposts/BlogpostDetailPage.jsx'
 import { BlogpostEditorPage } from './pages/Blogposts/BlogpostEditorPage.jsx'
-import { LoginPage } from './pages/LoginPage.jsx'
-import { RegisterPage } from './pages/RegisterPage.jsx'
+import { LoginPage } from './pages/Auth/LoginPage.jsx'
+import { RegisterPage } from './pages/Auth/RegisterPage.jsx'
 
 export default function App() {
   // undefined tijdens het laden, null als niemand is ingelogd.

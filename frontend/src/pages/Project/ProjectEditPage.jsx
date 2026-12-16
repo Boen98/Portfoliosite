@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { getProject, updateProject } from '../api/projects.js'
-import { ProjectForm } from '../components/ProjectForm.jsx'
+import { getProject, updateProject } from '../../api/projects.js'
+import { ProjectForm } from '../../components/ProjectForm.jsx'
 
 export function ProjectEditPage({ user, canEditPortfolio }) {
   const { id } = useParams()

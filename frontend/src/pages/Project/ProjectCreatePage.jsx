@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { createProject } from '../api/projects.js'
-import { ProjectForm } from '../components/ProjectForm.jsx'
+import { createProject } from '../../api/projects.js'
+import { ProjectForm } from '../../components/ProjectForm.jsx'
 
 export function ProjectCreatePage({ user, canEditPortfolio }) {
   const [createdProject, setCreatedProject] = useState(null)
