@@ -1,0 +1,24 @@
+name: Portfolio CI
+
+on: [push, workflow_dispatch]
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Installeer frontendpakketten
+        run: npm ci
+
+      - name: Bouw de frontend
+        run: npm run build
