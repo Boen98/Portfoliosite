@@ -57,7 +57,6 @@ jobs:
           docker logs --tail 60 portfolio-ci-db
           exit 1
 
-                
       - name: Herstel NuGet-pakketten
         run: dotnet restore Portfoliosite.slnx
 
@@ -71,3 +70,16 @@ jobs:
 
       - name: Voer backendtests uit
         run: dotnet test Portfoliosite.slnx
+
+  images:
+    needs: [frontend, backend]
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Bouw de API-image
+        run: docker build -t portfolio-api:${{ github.sha }} ./backend/PortfolioApi
+
+      - name: Bouw de frontend-image
+        run: docker build -t portfolio-frontend:${{ github.sha }} ./frontend
